@@ -1,0 +1,20 @@
+flowchart TB
+    Browser["Navigateur - Angular 19"] -->|"HTTP + Bearer JWT"| Gateway["gateway-service<br/>Spring Cloud Gateway :8080"]
+    Browser -.->|"OIDC Authorization Code + PKCE"| Keycloak["Keycloak 26<br/>:8180 / realm conferences"]
+
+    Gateway -->|"lb://keynote-service"| Keynote["keynote-service<br/>Spring Boot :8081"]
+    Gateway -->|"lb://conference-service"| Conference["conference-service<br/>Spring Boot :8082"]
+
+    Conference -->|"OpenFeign + Resilience4J"| Keynote
+
+    Keynote --> DBK[("PostgreSQL/H2<br/>keynotes")]
+    Conference --> DBC[("PostgreSQL/H2<br/>conferences + reviews")]
+
+    Gateway -.->|"enregistrement / decouverte"| Eureka["discovery-service<br/>Eureka :8761"]
+    Keynote -.-> Eureka
+    Conference -.-> Eureka
+
+    Config["config-service<br/>Spring Cloud Config :8888"] -.->|"config-repo (native)"| Gateway
+    Config -.-> Keynote
+    Config -.-> Conference
+    Config -.-> Eureka

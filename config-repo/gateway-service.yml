@@ -1,0 +1,25 @@
+server:
+  port: 8080
+
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/conferences}
+          jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:http://localhost:8180/realms/conferences/protocol/openid-connect/certs}
+  cloud:
+    gateway:
+      routes:
+        - id: keynote-service
+          uri: lb://keynote-service
+          predicates:
+            - Path=/api/keynotes/**
+        - id: conference-service
+          uri: lb://conference-service
+          predicates:
+            - Path=/api/conferences/**
+
+app:
+  security:
+    enabled: ${APP_SECURITY_ENABLED:true}

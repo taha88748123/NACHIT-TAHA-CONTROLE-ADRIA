@@ -1,0 +1,15 @@
+# Image d'execution d'un microservice Spring Boot deja package.
+# Usage (depuis la racine, apres `mvn clean package`) :
+#   docker build -f docker/Dockerfile.service \
+#     --build-arg JAR_FILE=discovery-service/target/discovery-service-1.0.0.jar .
+FROM eclipse-temurin:17-jre-alpine
+
+ARG JAR_FILE
+WORKDIR /app
+RUN addgroup -S app && adduser -S app -G app
+COPY ${JAR_FILE} /app/app.jar
+RUN chown -R app:app /app
+USER app
+
+EXPOSE 8080
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "/app/app.jar"]

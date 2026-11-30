@@ -1,0 +1,196 @@
+# Lancement complet : docker compose up --build
+# Prerequis : `mvn clean package` a la racine (les Dockerfiles backend copient les JAR produits).
+# Les valeurs sensibles sont lues dans .env (voir .env.example). Aucun secret reel dans ce fichier.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: conferences-postgres
+    environment:
+      POSTGRES_USER: ${DB_USER:-conferences}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-conferences}
+      POSTGRES_DB: ${KEYNOTE_DB_NAME:-keynotes}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./database/init-databases.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-conferences} -d ${KEYNOTE_DB_NAME:-keynotes}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0.7
+    container_name: conferences-keycloak
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin-demo}
+      KC_HTTP_PORT: 8080
+    ports:
+      - "${KEYCLOAK_PORT:-8180}:8080"
+    volumes:
+      - ./keycloak/realm-conferences.json:/opt/keycloak/data/import/realm-conferences.json:ro
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080'"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  discovery-service:
+    image: adria/discovery-service:1.0.0
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.service
+      args:
+        JAR_FILE: discovery-service/target/discovery-service-1.0.0.jar
+    container_name: discovery-service
+    ports:
+      - "8761:8761"
+    environment:
+      EUREKA_HOSTNAME: discovery-service
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8761/actuator/health | grep -q UP"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  config-service:
+    image: adria/config-service:1.0.0
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.service
+      args:
+        JAR_FILE: config-service/target/config-service-1.0.0.jar
+    container_name: config-service
+    ports:
+      - "8888:8888"
+    environment:
+      CONFIG_REPO_LOCATION: file:/config-repo
+    volumes:
+      - ./config-repo:/config-repo:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8888/actuator/health | grep -q UP"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  keynote-service:
+    image: adria/keynote-service:1.0.0
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.service
+      args:
+        JAR_FILE: keynote-service/target/keynote-service-1.0.0.jar
+    container_name: keynote-service
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      CONFIG_SERVER_URL: http://config-service:8888
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-service:8761/eureka/
+      DB_HOST: postgres
+      DB_USER: ${DB_USER:-conferences}
+      DB_PASSWORD: ${DB_PASSWORD:-conferences}
+      KEYNOTE_DB_NAME: ${KEYNOTE_DB_NAME:-keynotes}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      config-service:
+        condition: service_healthy
+      discovery-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8081/actuator/health | grep -q UP"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  conference-service:
+    image: adria/conference-service:1.0.0
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.service
+      args:
+        JAR_FILE: conference-service/target/conference-service-1.0.0.jar
+    container_name: conference-service
+    ports:
+      - "8082:8082"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      CONFIG_SERVER_URL: http://config-service:8888
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-service:8761/eureka/
+      DB_HOST: postgres
+      DB_USER: ${DB_USER:-conferences}
+      DB_PASSWORD: ${DB_PASSWORD:-conferences}
+      CONFERENCE_DB_NAME: ${CONFERENCE_DB_NAME:-conferences}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      config-service:
+        condition: service_healthy
+      discovery-service:
+        condition: service_healthy
+      keynote-service:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8082/actuator/health | grep -q UP"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  gateway-service:
+    image: adria/gateway-service:1.0.0
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.service
+      args:
+        JAR_FILE: gateway-service/target/gateway-service-1.0.0.jar
+    container_name: gateway-service
+    ports:
+      - "8080:8080"
+    environment:
+      CONFIG_SERVER_URL: http://config-service:8888
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-service:8761/eureka/
+      KEYCLOAK_ISSUER_URI: http://localhost:${KEYCLOAK_PORT:-8180}/realms/conferences
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/conferences/protocol/openid-connect/certs
+      APP_SECURITY_ENABLED: "true"
+    depends_on:
+      config-service:
+        condition: service_healthy
+      discovery-service:
+        condition: service_healthy
+      keynote-service:
+        condition: service_started
+      conference-service:
+        condition: service_started
+      keycloak:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health | grep -q UP"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  angular-front-app:
+    image: adria/angular-front-app:1.0.0
+    build:
+      context: ./angular-front-app
+      dockerfile: Dockerfile
+    container_name: angular-front-app
+    ports:
+      - "4200:80"
+    depends_on:
+      gateway-service:
+        condition: service_started
+    restart: unless-stopped
+
+volumes:
+  postgres-data:

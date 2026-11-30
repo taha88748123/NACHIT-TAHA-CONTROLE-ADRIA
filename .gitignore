@@ -1,0 +1,23 @@
+# Builds
+target/
+dist/
+out-tsc/
+.angular/
+node_modules/
+
+# Secrets et environnement local
+.env
+.env.local
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+Thumbs.db
+.DS_Store
+
+# Logs et temporaires
+logs/
+*.log
+npm-debug.log*
+*.tmp
