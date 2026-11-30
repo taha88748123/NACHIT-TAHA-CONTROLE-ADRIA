@@ -90,7 +90,7 @@ Détail : [`docs/architecture/architecture.md`](docs/architecture/architecture.m
 ├── keynote-service/
 ├── conference-service/
 ├── angular-front-app/          # Angular 19 standalone
-├── docker/                     # Dockerfile commun des services
+├── docker/                     # modèle commun de Dockerfile (chaque service a aussi son Dockerfile)
 ├── database/                   # init PostgreSQL (2 bases)
 ├── keycloak/                   # realm de démonstration importé automatiquement
 ├── docs/
