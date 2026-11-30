@@ -37,7 +37,15 @@ import { Keynote, KeynotePayload } from '../services/models';
             <tbody>
               @for (k of filteredKeynotes; track k.id) {
                 <tr>
-                  <td><strong>{{ k.prenom }} {{ k.nom }}</strong><div class="muted small">#{{ k.id }}</div></td>
+                  <td>
+                    <div class="name-cell">
+                      <span class="avatar sm">{{ initials(k) }}</span>
+                      <div>
+                        <strong>{{ k.prenom }} {{ k.nom }}</strong>
+                        <span class="muted">#{{ k.id }} · {{ k.fonction }}</span>
+                      </div>
+                    </div>
+                  </td>
                   <td>{{ k.email }}</td>
                   <td>{{ k.fonction }}</td>
                   <td>
@@ -122,6 +130,10 @@ export class KeynotesListComponent implements OnInit {
 
   ngOnInit(): void {
     this.load();
+  }
+
+  initials(keynote: Keynote): string {
+    return `${keynote.prenom.charAt(0)}${keynote.nom.charAt(0)}`.toUpperCase();
   }
 
   get filteredKeynotes(): Keynote[] {

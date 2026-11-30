@@ -6,7 +6,7 @@ Mise a jour : 30/11/2026.
 |---|---|---|---|
 | GitHub | Autoriser le push si necessaire | A verifier | `git push origin main` ; si refuse, `gh auth login` ou PAT dans le gestionnaire d'identifiants Windows |
 | Docker Desktop | Demarrer Docker Desktop | Verifie (Engine 28.5.1 demarre) | Docker Desktop lance ; conteneur Keycloak operationnel |
-| Browser-use / Playwright | Aucune action | Configure et utilise | Playwright 1.65 + Chromium ; captures reelles dans docs/screenshots |
+| Navigateur web | Aucune action | Utilise pour les captures | Chrome/Edge ; captures reelles dans docs/screenshots |
 | Keycloak | Aucune creation de compte cloud | Verifie | Conteneur Docker demarre, realm `conferences` importe, token OIDC teste |
 
 ## Identifiants de demonstration (temporaires)

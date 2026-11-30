@@ -9,6 +9,9 @@ node_modules/
 .env
 .env.local
 
+# Notes internes non publiees
+Instructions.md
+
 # IDE / OS
 .idea/
 .vscode/

@@ -60,13 +60,20 @@ import { Conference, ConferencePayload, Keynote } from '../services/models';
                   <td>{{ c.duree }} min</td>
                   <td>{{ c.nombreInscrits }}</td>
                   <td>
-                    <span class="stars">{{ stars(c.score) }}</span>
-                    <span class="score">{{ c.score | number:'1.2-2' }}</span>
-                    <small class="muted">/5</small>
+                    <span class="score-pill">★ {{ c.score | number:'1.2-2' }}<small>/5</small></span>
                   </td>
                   <td>
-                    @if (c.keynote) { {{ c.keynote.prenom }} {{ c.keynote.nom }} }
-                    @else { <span class="muted">Keynote #{{ c.keynoteId }}</span> }
+                    @if (c.keynote) {
+                      <div class="name-cell">
+                        <span class="avatar sm">{{ initials(c) }}</span>
+                        <div>
+                          <strong>{{ c.keynote.prenom }} {{ c.keynote.nom }}</strong>
+                          <span class="muted">{{ c.keynote.fonction }}</span>
+                        </div>
+                      </div>
+                    } @else {
+                      <span class="muted">Keynote #{{ c.keynoteId }}</span>
+                    }
                   </td>
                   <td>
                     <div class="actions">
@@ -282,6 +289,13 @@ export class ConferencesListComponent implements OnInit {
       nombreInscrits: 0,
       keynoteId: null
     });
+  }
+
+  initials(conference: Conference): string {
+    if (!conference.keynote) {
+      return 'KN';
+    }
+    return `${conference.keynote.prenom.charAt(0)}${conference.keynote.nom.charAt(0)}`.toUpperCase();
   }
 
   stars(score: number): string {

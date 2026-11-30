@@ -16,12 +16,19 @@ import { Conference, Review, ReviewPayload } from '../services/models';
     @if (success) { <div class="alert alert-success">{{ success }}</div> }
 
     @if (conference; as c) {
-      <h1 class="page-title">{{ c.titre }}</h1>
-      <p class="page-subtitle">
-        <span class="badge" [class.badge-academique]="c.type === 'ACADEMIQUE'"
-              [class.badge-commerciale]="c.type === 'COMMERCIALE'">{{ c.type }}</span>
-        · {{ c.date }} · {{ c.duree }} minutes · {{ c.nombreInscrits }} inscrits
-      </p>
+      <div class="detail-hero">
+        <div>
+          <h1 class="page-title">{{ c.titre }}</h1>
+          <p class="page-subtitle">
+            <span class="badge" [class.badge-academique]="c.type === 'ACADEMIQUE'"
+                  [class.badge-commerciale]="c.type === 'COMMERCIALE'">{{ c.type }}</span>
+            &nbsp;·&nbsp; {{ c.date }} &nbsp;·&nbsp; {{ c.duree }} minutes &nbsp;·&nbsp; {{ c.nombreInscrits }} inscrits
+          </p>
+        </div>
+        <div class="score-donut" [style.background]="scoreGradient(c.score)">
+          <span>{{ c.score | number:'1.2-2' }}<small>/ 5</small></span>
+        </div>
+      </div>
 
       <div class="two-col">
         <div>
@@ -213,6 +220,11 @@ export class ConferenceDetailComponent implements OnInit {
       },
       error: (err) => { this.error = err?.error?.message ?? 'Suppression impossible.'; }
     });
+  }
+
+  scoreGradient(score: number): string {
+    const pct = Math.max(0, Math.min(100, (Number(score) / 5) * 100));
+    return `conic-gradient(#fbbf24 0% ${pct}%, rgba(148, 163, 184, .28) ${pct}% 100%)`;
   }
 
   stars(note: number): string {

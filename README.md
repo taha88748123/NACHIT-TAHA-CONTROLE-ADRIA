@@ -21,8 +21,9 @@ Projet réalisé dans le cadre de l'examen **Systèmes Distribués** — GLSID 3
   Sans review, le score vaut **0.00** (aucune note inventée).
 - Vérification de l'existence du keynote via **OpenFeign**, avec **circuit breaker Resilience4J**.
 - Sécurité **OAuth2 / OIDC** avec **Keycloak** (Authorization Code + PKCE côté Angular, JWT validé par la Gateway).
-- Documentation **OpenAPI / Swagger** des deux services métier.
-- Interface **Angular** responsive appelant **uniquement la Gateway**.
+- Documentation **OpenAPI / Swagger** des deux services métier, avec un **portail unique agrégé par la Gateway**.
+- Interface **Angular premium** : barre latérale, cartes statistiques iconographiques, anneaux de score,
+  avatars, recherche/filtres, analytique par type et mise en page responsive. Elle appelle **uniquement la Gateway**.
 
 ## 2. Architecture
 

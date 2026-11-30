@@ -20,23 +20,54 @@ import { Conference, Keynote } from '../services/models';
     }
 
     <div class="grid grid-3">
-      <div class="card">
-        <div class="stat-label">Keynotes</div>
+      <div class="card stat-card">
+        <div class="stat-head">
+          <div class="stat-label">Keynotes</div>
+          <div class="stat-icon indigo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+              <path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Z"></path>
+              <path d="M19 11a7 7 0 0 1-14 0M12 18v4M8 22h8"></path>
+            </svg>
+          </div>
+        </div>
         <div class="stat-value">{{ keynotes.length }}</div>
-        <a routerLink="/keynotes">Gérer les keynotes →</a>
+        <a routerLink="/keynotes" class="small">Gérer les keynotes →</a>
       </div>
-      <div class="card">
-        <div class="stat-label">Conférences</div>
+      <div class="card stat-card">
+        <div class="stat-head">
+          <div class="stat-label">Conférences</div>
+          <div class="stat-icon cyan">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+              <rect x="3" y="5" width="18" height="16" rx="2.5"></rect>
+              <path d="M8 3v4M16 3v4M3 11h18"></path>
+            </svg>
+          </div>
+        </div>
         <div class="stat-value">{{ conferences.length }}</div>
-        <a routerLink="/conferences">Gérer les conférences →</a>
+        <a routerLink="/conferences" class="small">Gérer les conférences →</a>
       </div>
-      <div class="card">
-        <div class="stat-label">Score moyen global</div>
-        <div class="stat-value">{{ averageScore | number:'1.2-2' }} <small class="muted">/ 5</small></div>
+      <div class="card stat-card">
+        <div class="stat-head">
+          <div class="stat-label">Score moyen</div>
+          <div class="stat-icon violet">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"></path>
+            </svg>
+          </div>
+        </div>
+        <div class="stat-value">{{ averageScore | number:'1.2-2' }} <small>/ 5</small></div>
         <span class="muted small">Moyenne des scores des conférences notées</span>
       </div>
-      <div class="card">
-        <div class="stat-label">Reviews</div>
+      <div class="card stat-card">
+        <div class="stat-head">
+          <div class="stat-label">Reviews</div>
+          <div class="stat-icon amber">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+              <path d="M21 12a8 8 0 0 1-8 8H7l-4 3V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z"></path>
+              <path d="M8 10h8M8 14h5"></path>
+            </svg>
+          </div>
+        </div>
         <div class="stat-value">{{ totalReviews }}</div>
         <span class="muted small">Avis collectés sur toutes les conférences</span>
       </div>
