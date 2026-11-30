@@ -335,6 +335,7 @@ mvn clean package
 
 Une **CI GitHub Actions** (`.github/workflows/ci.yml`) exécute `mvn clean package`,
 le build Angular de production et `docker compose config` à chaque push.
+Le workflow est **vert sur `main`** (badge en haut du README).
 Résultats détaillés : voir la section « Tests réellement exécutés » du rapport PDF.
 
 ### Collection Postman

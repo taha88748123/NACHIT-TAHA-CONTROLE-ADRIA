@@ -321,6 +321,7 @@ Pour un test rapide de l'API sans fournisseur d'identité, lancer la Gateway ave
   <tr><td>Build Angular de production</td><td><code>npm run build</code></td><td class="ok">Réussi</td></tr>
   <tr><td>Validation Docker Compose</td><td><code>docker compose config</code></td><td class="ok">Réussi</td></tr>
   <tr><td>Portail Swagger agrégé</td><td><code>/keynote-docs/v3/api-docs</code> et <code>/conference-docs/v3/api-docs</code> via Gateway</td><td class="ok">Réussi (HTTP 200, capture Figure 12)</td></tr>
+  <tr><td>CI GitHub Actions</td><td>Workflow <code>ci.yml</code> : Maven, Angular, Docker Compose</td><td class="ok">Réussi (premier passage vert)</td></tr>
   <tr><td>Parcours API réel</td><td>Création keynote et conférence, ajout/suppression de review, recalcul du score, validations 400/404</td><td class="ok">Réussi (voir captures et compte rendu)</td></tr>
   <tr><td>Parcours navigateur</td><td>Connexion Keycloak, création d'un keynote, ajout d'une review, affichage du score</td><td class="ok">Réussi (captures réelles)</td></tr>
   <tr><td>Sécurité Gateway</td><td>Sans token → 401 ; avec token Keycloak → 200</td><td class="ok">Réussi</td></tr>
@@ -356,9 +357,8 @@ Pour un test rapide de l'API sans fournisseur d'identité, lancer la Gateway ave
   <li>Les rôles <code>ADMIN</code>/<code>USER</code> sont définis dans Keycloak et affichés dans l'interface,
       mais le contrôle d'accès fin par rôle n'est pas encore différencié endpoint par endpoint :
       tout utilisateur authentifié peut appeler les APIs. La Gateway exige un JWT valide.</li>
-  <li>La CI GitHub Actions (Maven, Angular, Docker Compose) est fournie ; son premier passage
-      est déclenché par le push final et n'est pas garanti vert avant l'échéance, même si les
-      mêmes commandes passent localement.</li>
+  <li>La CI GitHub Actions (Maven, Angular, Docker Compose) est fournie et son premier passage
+      sur la branche <code>main</code> est vert.</li>
   <li>Les données de démonstration ne sont créées que si les tables sont vides.</li>
   <li>Le mode <code>APP_SECURITY_ENABLED=false</code> est réservé au développement local et clairement signalé dans l'interface et le README.</li>
   <li>L'application a été testée localement avec H2 et Keycloak Docker ; le démarrage complet Docker Compose dépend des ressources de la machine.</li>
