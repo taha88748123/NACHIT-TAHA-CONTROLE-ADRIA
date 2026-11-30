@@ -1,0 +1,565 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{fontspec}
+\setmainfont{Segoe UI}
+\setsansfont{Segoe UI}
+\setmonofont{Consolas}
+
+\usepackage[a4paper,left=2.1cm,right=2.1cm,top=2.0cm,bottom=2.0cm]{geometry}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[most]{tcolorbox}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{listings}
+\usepackage{hyperref}
+
+\definecolor{ensetblue}{RGB}{0,75,135}
+\definecolor{boxblue}{RGB}{0,112,192}
+\definecolor{darkblue}{RGB}{31,56,100}
+\definecolor{softblue}{RGB}{238,244,252}
+\definecolor{codebg}{RGB}{248,250,252}
+\definecolor{codeframe}{RGB}{226,232,240}
+
+\hypersetup{colorlinks=true,linkcolor=ensetblue,urlcolor=ensetblue,citecolor=ensetblue}
+\graphicspath{{../../screenshots/}{../../architecture/}{assets/}}
+\setlength{\headheight}{22pt}
+\captionsetup{font=small,labelfont={bf,color=ensetblue},justification=centering}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.28}
+
+\titleformat{\section}{\Large\bfseries\color{ensetblue}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\large\bfseries\color{darkblue}}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{16pt}{8pt}
+\titlespacing*{\subsection}{0pt}{12pt}{5pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gray}Contrôle de Rattrapage --- Systèmes Distribués}
+\fancyhead[R]{\small\color{gray}GLSID 3 / II-BDCC 3}
+\fancyfoot[C]{\small\color{gray}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{codeframe}\leaders\hrule height \headrulewidth\hfill}}
+
+\lstdefinestyle{code}{
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{ensetblue}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{teal},
+  numbers=none,
+  breaklines=true,
+  showstringspaces=false,
+  columns=fullflexible,
+  aboveskip=8pt,
+  belowskip=8pt
+}
+\lstset{style=code}
+
+\renewcommand{\contentsname}{Table des matières}
+\renewcommand{\figurename}{Figure}
+\renewcommand{\tablename}{Tableau}
+
+\newcommand{\capture}[3][]{%
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=#1\linewidth]{#2}
+    \caption{#3}
+  \end{figure}%
+}
+
+\begin{document}
+
+% ============================================================
+% PAGE DE GARDE — inspirée de « Page de Garde PI 2026.docx »
+% Version CONTRÔLE : pas d'encadrant, pas de date de soutenance
+% ============================================================
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+
+\includegraphics[width=9.6cm]{enset-logo.png}\\[0.45cm]
+{\color{ensetblue}\bfseries\large Département Mathématiques et Informatique\par}
+
+\vspace{1.15cm}
+{\color{ensetblue}\bfseries\fontsize{27}{32}\selectfont Contrôle de Rattrapage\par}
+\vspace{0.25cm}
+{\color{darkblue}\bfseries\large Systèmes Distribués --- GLSID 3 / II-BDCC 3\par}
+
+\vspace{1.15cm}
+\begin{tcolorbox}[
+  enhanced,
+  width=0.94\textwidth,
+  colback=white,
+  colframe=boxblue,
+  boxrule=1.1pt,
+  arc=0mm,
+  left=8mm,right=8mm,top=8mm,bottom=8mm
+]
+\centering
+{\bfseries\Large Gestion des conférences et des keynotes\par}
+\vspace{3mm}
+{\large Architecture microservices Spring Cloud \& Angular\par}
+\end{tcolorbox}
+
+\vspace{1.35cm}
+\begin{tcolorbox}[
+  enhanced,
+  width=0.82\textwidth,
+  colback=white,
+  colframe=boxblue,
+  boxrule=1.1pt,
+  arc=0mm,
+  left=8mm,right=8mm,top=6mm,bottom=6mm
+]
+{\bfseries\underline{Réalisé par :}}\\[4mm]
+\begin{tabular}{@{}l@{}}
+NACHIT TAHA \\[1mm]
+GLSID 3 / II-BDCC 3
+\end{tabular}
+\end{tcolorbox}
+
+\vfill
+{\bfseries\large Année Universitaire : 2025--2026\par}
+\vspace{0.9cm}
+
+\begin{tcolorbox}[
+  enhanced,
+  width=\textwidth,
+  colback=ensetblue,
+  colframe=ensetblue,
+  boxrule=0pt,
+  arc=0mm,
+  left=2mm,right=2mm,top=2mm,bottom=2mm
+]
+\centering\color{white}\footnotesize
+ENSET, Avenue Hassan II -- B.P. 159 -- Mohammedia -- Maroc\\
+Tél : 05 23 32 22 20 / 05 23 32 35 30 -- Fax : 05 23 32 25 46 -- Web : www.enset-media.ac.ma\\
+E-mail : enset-media@enset-media.ac.ma
+\end{tcolorbox}
+
+\end{titlepage}
+
+% ============================================================
+\tableofcontents
+\newpage
+
+% ============================================================
+\section{Présentation du besoin et fonctionnalités}
+
+L'application permet de gérer des \textbf{conférences} assurées par des \textbf{keynotes}.
+Chaque conférence possède un type (\texttt{ACADEMIQUE} ou \texttt{COMMERCIALE}), une date,
+une durée, un nombre d'inscrits et peut recevoir plusieurs \textbf{reviews} notées de 1 à 5.
+Le \textbf{score} d'une conférence est la moyenne arithmétique de ses notes, arrondie à deux
+décimales. En l'absence de review, le score vaut \texttt{0.00} : aucune note n'est inventée.
+
+\subsection{Fonctionnalités livrées}
+\begin{itemize}[leftmargin=6mm,itemsep=2pt]
+  \item CRUD complet des keynotes avec validation des champs et du format email.
+  \item CRUD complet des conférences avec validation du type, de la date, de la durée et du nombre d'inscrits.
+  \item Association d'une conférence à un keynote existant, vérifiée par OpenFeign.
+  \item Ajout et suppression de reviews, avec recalcul automatique du score.
+  \item Tableau de bord Angular, listes, formulaires, détail d'une conférence et notes en étoiles.
+  \item Authentification OAuth2/OIDC avec Keycloak et validation du JWT par la Gateway.
+  \item Documentation OpenAPI/Swagger des deux services, avec un portail agrégé par la Gateway.
+  \item Déploiement Docker Compose : PostgreSQL, Keycloak, cinq services Java et frontend Angular.
+  \item CI GitHub Actions : tests Maven, build Angular et validation Docker Compose.
+\end{itemize}
+
+% ============================================================
+\section{Architecture technique globale}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{architecture-diagram.png}
+  \caption{Architecture microservices réellement implémentée.}
+\end{figure}
+
+Le navigateur charge l'application Angular. Toutes les requêtes métier passent par la
+\textbf{Gateway}, point d'entrée unique, qui valide le JWT Keycloak puis route vers
+\texttt{keynote-service} ou \texttt{conference-service} via Eureka (\texttt{lb://}).
+\texttt{conference-service} appelle \texttt{keynote-service} avec OpenFeign pour vérifier
+l'existence du keynote et enrichir l'affichage. Les services s'enregistrent dans Eureka et
+lisent leur configuration centralisée depuis \texttt{config-service} (backend \texttt{native}).
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Élément} & \textbf{Choix retenu} \\
+\midrule
+Langage / runtime & Java 17 (Temurin), Maven 3.9 \\
+Framework backend & Spring Boot 3.3.5, Spring Cloud 2023.0.3 \\
+Découverte & Eureka Server (port 8761) \\
+Configuration & Spring Cloud Config Server, backend native (port 8888) \\
+Passerelle & Spring Cloud Gateway (port 8080) \\
+Communication & OpenFeign + Resilience4J 2.1.0 \\
+Sécurité & Keycloak 26.0.7, OAuth2 Resource Server, OIDC + PKCE \\
+Persistance & H2 en local/tests, PostgreSQL 16 en Docker \\
+Documentation API & springdoc OpenAPI 2.6.0 / Swagger UI \\
+Frontend & Angular 19.2, composants standalone, keycloak-js \\
+\bottomrule
+\end{tabularx}
+\caption{Stack technique du projet.}
+\end{table}
+
+% ============================================================
+\section{Rôle des six composants}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Composant} & \textbf{Rôle et éléments notables} \\
+\midrule
+\texttt{discovery-service} & Eureka Server, tableau de bord, health checks. Port 8761. \\
+\texttt{config-service} & Config Server, profil \texttt{native}, dossier \texttt{config-repo/}. Aucune dépendance à Eureka. Port 8888. \\
+\texttt{gateway-service} & Spring Cloud Gateway réactif, routes \texttt{lb://}, CORS, OAuth2 Resource Server et portail Swagger agrégé. Port 8080. \\
+\texttt{keynote-service} & Entité Keynote, repository JPA, DTO, mapper, service, contrôleur REST, validation, OpenAPI. Port 8081. \\
+\texttt{conference-service} & Entités Conference et Review, calcul du score, OpenFeign, circuit breaker, endpoints reviews, OpenAPI. Port 8082. \\
+\texttt{angular-front-app} & Dashboard, keynotes, conférences, détail/reviews, login Keycloak, intercepteur Bearer, validation des formulaires. Port 4200. \\
+\bottomrule
+\end{tabularx}
+\caption{Responsabilités des composants.}
+\end{table}
+
+% ============================================================
+\section{Modèle de données et relations}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}llX@{}}
+\toprule
+\textbf{Champ} & \textbf{Type} & \textbf{Contrainte} \\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Keynote}} \\
+id & Long & Clé primaire auto-générée \\
+nom & String & Obligatoire, max 80 \\
+prenom & String & Obligatoire, max 80 \\
+email & String & Obligatoire, format email, max 150 \\
+fonction & String & Obligatoire, max 120 \\
+\bottomrule
+\end{tabularx}
+\caption{Entité Keynote.}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}llX@{}}
+\toprule
+\textbf{Champ} & \textbf{Type} & \textbf{Contrainte} \\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Conference}} \\
+id & Long & Clé primaire auto-générée \\
+titre & String & Obligatoire, max 200 \\
+type & Enum & \texttt{ACADEMIQUE} ou \texttt{COMMERCIALE} \\
+date & LocalDate & Obligatoire \\
+duree & Integer & $\geq 0$ (minutes) \\
+nombreInscrits & Integer & $\geq 0$ \\
+score & BigDecimal(4,2) & Moyenne des notes, \texttt{0.00} sans review \\
+keynoteId & Long & Référence au keynote (pas de copie de l'entité distante) \\
+\bottomrule
+\end{tabularx}
+\caption{Entité Conference.}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}llX@{}}
+\toprule
+\textbf{Champ} & \textbf{Type} & \textbf{Contrainte} \\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Review}} \\
+id & Long & Clé primaire auto-générée \\
+date & LocalDate & Obligatoire \\
+texte & String & Obligatoire, max 1000 \\
+note & Integer & Obligatoire, entre 1 et 5 \\
+conference & ManyToOne & Clé étrangère \texttt{conference\_id}, suppression en cascade \\
+\bottomrule
+\end{tabularx}
+\caption{Entité Review.}
+\end{table}
+
+Une \textbf{Conference} possède plusieurs \textbf{Reviews}
+(\texttt{@OneToMany(mappedBy = "conference", cascade = ALL, orphanRemoval = true)}).
+Le score est recalculé dans la transaction d'ajout ou de suppression d'une review.
+
+% ============================================================
+\section{Endpoints REST principaux}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}llX@{}}
+\toprule
+\textbf{Méthode} & \textbf{Route} & \textbf{Réponse} \\
+\midrule
+GET & \texttt{/api/keynotes} & 200 --- liste \\
+GET & \texttt{/api/keynotes/\{id\}} & 200 ou 404 \\
+POST & \texttt{/api/keynotes} & 201 + Location, 400 si validation échoue \\
+PUT & \texttt{/api/keynotes/\{id\}} & 200 ou 404 \\
+DELETE & \texttt{/api/keynotes/\{id\}} & 204 ou 404 \\
+\bottomrule
+\end{tabularx}
+\caption{API keynote-service.}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}llX@{}}
+\toprule
+\textbf{Méthode} & \textbf{Route} & \textbf{Comportement} \\
+\midrule
+GET & \texttt{/api/conferences} & Liste avec score, nombre de reviews et keynote si disponible \\
+GET & \texttt{/api/conferences/\{id\}} & Détail ; keynote récupéré par Feign \\
+POST & \texttt{/api/conferences} & 201 ; 400 si keynote inexistant ; 503 si indisponible \\
+PUT & \texttt{/api/conferences/\{id\}} & 200 ; mêmes validations \\
+DELETE & \texttt{/api/conferences/\{id\}} & 204 ; reviews supprimées en cascade \\
+GET & \texttt{/api/conferences/\{id\}/reviews} & Liste des reviews \\
+POST & \texttt{/api/conferences/\{id\}/reviews} & 201 ; note 1--5 ; score recalculé \\
+DELETE & \texttt{/api/conferences/\{id\}/reviews/\{reviewId\}} & 204 ; score recalculé \\
+\bottomrule
+\end{tabularx}
+\caption{API conference-service.}
+\end{table}
+
+La Gateway expose les mêmes routes sous \texttt{http://localhost:8080} (JWT obligatoire).
+
+% ============================================================
+\section{Communication OpenFeign et Resilience4J}
+
+\begin{lstlisting}[language=Java]
+@FeignClient(name = "keynote-service", path = "/api/keynotes")
+public interface KeynoteClient {
+    @GetMapping("/{id}")
+    KeynoteDto findById(@PathVariable("id") Long id);
+}
+\end{lstlisting}
+
+Le client utilise le nom logique découvert par Eureka. L'appel est encapsulé dans
+\texttt{KeynoteGateway.fetch()} annoté \texttt{@CircuitBreaker(name = "keynoteClient",
+fallbackMethod = "fallback")}. Le fallback ne fabrique jamais de keynote : il lève
+\texttt{KeynoteServiceUnavailableException}, traduite en HTTP 503 avec un message explicite.
+Un 404 du service keynote devient une erreur 400 « keynote inexistant » et est exclu du
+calcul du taux d'échec via \texttt{ignore-exceptions}.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Paramètre Resilience4J} & \textbf{Valeur} \\
+\midrule
+slidingWindowSize & 10 \\
+minimumNumberOfCalls & 5 \\
+failureRateThreshold & 50 \% \\
+waitDurationInOpenState & 10 s \\
+permittedNumberOfCallsInHalfOpenState & 3 \\
+Timeouts Feign & connexion 3 s, lecture 5 s \\
+\bottomrule
+\end{tabular}
+\caption{Configuration du circuit breaker.}
+\end{table}
+
+% ============================================================
+\section{Sécurité OAuth2 / OIDC avec Keycloak}
+
+\begin{itemize}[leftmargin=6mm,itemsep=2pt]
+  \item \textbf{Realm :} \texttt{conferences}, importé automatiquement par Docker Compose.
+  \item \textbf{Client :} \texttt{angular-front}, public, Authorization Code Flow + PKCE S256,
+        redirect URI \texttt{http://localhost:4200/*}.
+  \item \textbf{Rôles :} \texttt{ADMIN} et \texttt{USER} (utilisateur de démonstration \texttt{demo}).
+  \item \textbf{Angular :} \texttt{keycloak-js} effectue \texttt{check-sso} ; l'intercepteur ajoute
+        \texttt{Authorization: Bearer <token>}.
+  \item \textbf{Gateway :} OAuth2 Resource Server ; signature, émetteur et claims vérifiés ;
+        routes métier protégées, health checks publics.
+  \item \textbf{Secrets :} aucun secret réel dans Git ; identifiants de démonstration uniquement.
+\end{itemize}
+
+\begin{tcolorbox}[colback=softblue,colframe=boxblue,boxrule=0.6pt,arc=1mm]
+\textbf{Identifiants de démonstration :} utilisateur \texttt{demo} / \texttt{demo} ; console
+d'administration \texttt{admin} / \texttt{admin-demo}. Ces identifiants sont temporaires et ne
+doivent jamais être utilisés en production.
+\end{tcolorbox}
+
+% ============================================================
+\section{Interface Angular}
+
+L'application Angular 19 utilise des composants standalone et \texttt{HttpClient}. Elle appelle
+exclusivement la Gateway, jamais les microservices directement. La configuration des URLs est
+chargée à l'exécution depuis \texttt{assets/config.json}, ce qui permet de changer la Gateway
+sans reconstruire l'image.
+
+\begin{itemize}[leftmargin=6mm,itemsep=2pt]
+  \item Design premium : barre latérale, cartes statistiques iconographiques, anneaux de score,
+        badges de type, avatars et mise en page responsive.
+  \item Dashboard : nombre de keynotes, conférences, score moyen, total de reviews, analyse par
+        type et meilleure conférence.
+  \item Recherche instantanée sur les keynotes ; recherche texte et filtre par type sur les conférences.
+  \item Détail : informations complètes, keynote récupéré par Feign, reviews, score recalculé.
+  \item Authentification : connexion/déconnexion Keycloak, rôle affiché, bandeau si Keycloak est indisponible.
+  \item États de chargement, messages de succès/erreur et formulaires réactifs validés.
+\end{itemize}
+
+% ============================================================
+\section{Déploiement Docker Compose}
+
+Le fichier \texttt{docker-compose.yml} orchestre PostgreSQL, Keycloak, les cinq services Java
+et le frontend Angular. Les services attendent les health checks de PostgreSQL, du Config Server
+et d'Eureka avant de démarrer. Des volumes persistants conservent les données PostgreSQL.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}lccX@{}}
+\toprule
+\textbf{Conteneur} & \textbf{Port hôte} & \textbf{Interne} & \textbf{Dépendances} \\
+\midrule
+postgres & 5432 & 5432 & healthcheck pg\_isready ; deux bases \\
+keycloak & 8180 & 8080 & import du realm, healthcheck TCP \\
+discovery-service & 8761 & 8761 & healthcheck actuator \\
+config-service & 8888 & 8888 & volume \texttt{config-repo} \\
+keynote-service & 8081 & 8081 & postgres + config + discovery \\
+conference-service & 8082 & 8082 & postgres + config + discovery \\
+gateway-service & 8080 & 8080 & config + discovery + keycloak \\
+angular-front-app & 4200 & 80 & gateway \\
+\bottomrule
+\end{tabularx}
+\caption{Orchestration Docker Compose.}
+\end{table}
+
+\begin{lstlisting}[language=bash]
+mvn clean package
+docker compose up --build
+\end{lstlisting}
+
+% ============================================================
+\section{Procédure d'installation et de lancement}
+
+\subsection{Prérequis}
+\begin{itemize}[leftmargin=6mm,itemsep=1pt]
+  \item Java 17, Maven 3.9+
+  \item Node.js 20+ et npm
+  \item Docker Desktop pour Keycloak et le déploiement complet
+  \item Ports libres : 4200, 8080, 8081, 8082, 8761, 8888, 8180, 5432
+\end{itemize}
+
+\subsection{Lancement local}
+\begin{lstlisting}[language=bash]
+mvn clean package
+java -jar discovery-service/target/discovery-service-1.0.0.jar
+java -jar config-service/target/config-service-1.0.0.jar
+java -jar keynote-service/target/keynote-service-1.0.0.jar
+java -jar conference-service/target/conference-service-1.0.0.jar
+java -jar gateway-service/target/gateway-service-1.0.0.jar
+
+cd angular-front-app
+npm install
+npm start
+\end{lstlisting}
+
+Eureka : \url{http://localhost:8761} \; --- \; Gateway : \url{http://localhost:8080} \;
+--- \; Angular : \url{http://localhost:4200}.\par
+Portail Swagger agrégé : \url{http://localhost:8080/swagger-ui.html}.\par
+Swagger directs : \url{http://localhost:8081/swagger-ui.html} et
+\url{http://localhost:8082/swagger-ui.html}.
+
+\subsection{Mode local simplifié}
+Pour tester l'API sans fournisseur d'identité, lancer la Gateway avec
+\texttt{APP\_SECURITY\_ENABLED=false}. Ce mode est explicitement séparé du mode sécurisé
+(valeur par défaut \texttt{true}) et ne désactive jamais la sécurité par défaut.
+
+% ============================================================
+\section{Tests réellement effectués et résultats}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}lXl@{}}
+\toprule
+\textbf{Test} & \textbf{Commande / méthode} & \textbf{Résultat} \\
+\midrule
+Compilation et tests backend & \texttt{mvn clean package} (5 modules) & \textcolor{green!45!black}{\textbf{Réussi}} --- 25 tests, 0 échec \\
+Calcul du score & 5 tests \texttt{ScoreCalculatorTest} & Réussi \\
+Validation des données & 6 tests (note 1--5, durée, type, email) & Réussi \\
+Fallback Feign / circuit breaker & 4 tests \texttt{KeynoteGatewayTest} & Réussi \\
+Contrôleurs REST (MockMvc) & 10 tests : 200/201/204/400/404, Location, erreurs JSON & Réussi \\
+Build Angular de production & \texttt{npm run build} & Réussi \\
+Validation Docker Compose & \texttt{docker compose config} & Réussi \\
+Sécurité Gateway & Sans token $\rightarrow$ 401 ; avec token Keycloak $\rightarrow$ 200 & Réussi \\
+Portail Swagger agrégé & \texttt{/keynote-docs/v3/api-docs} et \texttt{/conference-docs/v3/api-docs} & Réussi \\
+CI GitHub Actions & Workflow Maven + Angular + Docker Compose & Verte \\
+\bottomrule
+\end{tabularx}
+\caption{Tests exécutés et résultats.}
+\end{table}
+
+\begin{tcolorbox}[colback=softblue,colframe=boxblue,boxrule=0.6pt,arc=1mm]
+Les tests unitaires couvrent la logique métier et les validations. Les tests d'intégration
+bout-en-bout ont été réalisés sur l'application réellement démarrée, avec captures d'écran.
+Aucun résultat non exécuté n'est présenté comme réussi.
+\end{tcolorbox}
+
+% ============================================================
+\section{Captures d'écran de l'application exécutée}
+
+Les captures suivantes proviennent de l'application réellement démarrée dans un navigateur web.
+
+\capture[0.98]{01-dashboard.png}{Tableau de bord : indicateurs, analyse des scores et conférences récentes.}
+\capture[0.98]{02-keynotes-list.png}{Liste des keynotes avec recherche et formulaire de gestion.}
+\capture[0.98]{03-keynote-created.png}{Création d'un keynote confirmée par l'API.}
+\capture[0.98]{04-conferences-list.png}{Conférences avec type, date, durée, inscrits, score et filtres.}
+\capture[0.98]{05-conference-details.png}{Détail d'une conférence et keynote récupéré via OpenFeign.}
+\capture[0.98]{06-reviews-and-score.png}{Reviews et recalcul du score moyen après ajout.}
+\capture[0.82]{07-keycloak-login.png}{Écran de connexion OIDC Keycloak (realm \texttt{conferences}).}
+\capture[0.98]{08-eureka-dashboard.png}{Tableau de bord Eureka avec les services enregistrés.}
+\capture[0.98]{09-keynote-swagger.png}{Documentation OpenAPI du service keynote.}
+\capture[0.98]{10-conference-swagger.png}{Documentation OpenAPI du service conference.}
+\capture[0.90]{11-gateway-swagger.png}{Portail Swagger unique agrégeant les deux contrats OpenAPI.}
+
+% ============================================================
+\section{Limites connues}
+
+\begin{itemize}[leftmargin=6mm,itemsep=2pt]
+  \item Les Dockerfiles backend nécessitent un \texttt{mvn clean package} préalable ; ce choix
+        évite de reconstruire cinq fois les dépendances Maven et reste reproductible.
+  \item Les rôles \texttt{ADMIN}/\texttt{USER} sont définis dans Keycloak et affichés dans
+        l'interface, mais le contrôle d'accès fin par rôle n'est pas encore différencié endpoint
+        par endpoint : la Gateway exige un JWT valide.
+  \item Les données de démonstration ne sont créées que si les tables sont vides.
+  \item Le mode \texttt{APP\_SECURITY\_ENABLED=false} est réservé au développement local.
+  \item La pile Docker complète n'a pas été lancée sur la machine de test à cause de conflits de
+        ports avec des conteneurs préexistants (GLPI, phpMyAdmin) ; Keycloak a toutefois été
+        lancé et validé via Docker Compose.
+\end{itemize}
+
+\section*{Annexe --- MCP ng-blatui}
+\addcontentsline{toc}{section}{Annexe --- MCP ng-blatui}
+Le serveur MCP officiel de ng-blatui est configuré dans \texttt{.mcp.json} :
+\begin{lstlisting}[language=bash]
+npx -y ng-blatui-mcp
+\end{lstlisting}
+Il expose \texttt{list\_components}, \texttt{list\_blocks}, \texttt{list\_charts},
+\texttt{list\_templates}, \texttt{search}, \texttt{get\_docs} et \texttt{get\_api}.
+La bibliothèque \texttt{ng-blatui@1.40} cible Angular 21/22 ; le livrable reste en Angular 19.2
+pour garantir la stabilité, avec une interface custom reprenant les patterns visuels
+(sidebar, cartes, badges, anneaux de score).
+
+\vfill
+\begin{center}
+\small\color{gray}
+Dépôt : \url{https://github.com/taha88748123/NACHIT-TAHA-CONTROLE-ADRIA}\\
+Rapport généré en LaTeX --- 30 novembre 2026
+\end{center}
+
+\end{document}
+

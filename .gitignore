@@ -24,3 +24,6 @@ logs/
 *.log
 npm-debug.log*
 *.tmp
+
+# Fichier source de la page de garde (non publie)
+Page de Garde PI 2026.docx

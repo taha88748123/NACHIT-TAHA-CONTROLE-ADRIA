@@ -391,7 +391,8 @@ Captures réelles de l'application exécutée (dossier [`docs/screenshots/`](doc
 
 ## 14. Livrables
 
-- **Rapport PDF :** [`docs/rapport/rapport-projet.pdf`](docs/rapport/rapport-projet.pdf)
+- **Rapport PDF (LaTeX) :** [`docs/rapport/rapport-projet.pdf`](docs/rapport/rapport-projet.pdf)
+  — source : [`docs/rapport/latex/rapport-projet.tex`](docs/rapport/latex/rapport-projet.tex)
 - **Code source ZIP :** [`livrables/source-code.zip`](livrables/source-code.zip)
 - **Captures d'écran :** [`docs/screenshots/`](docs/screenshots/) et archive
   [`livrables/captures-ecran.zip`](livrables/captures-ecran.zip)
