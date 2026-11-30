@@ -34,6 +34,8 @@ flowchart TB
 5. `conference-service` verifie le keynote avec OpenFeign ; un circuit breaker Resilience4J
    (`keynoteClient`) protege l'appel et un fallback explicite renvoie 503 si le service est indisponible.
 6. Le score d'une conference est la moyenne des notes de ses reviews, arrondie a 2 decimales.
+7. La Gateway agrege les contrats OpenAPI des deux services dans un portail Swagger unique
+   (`/swagger-ui.html`), avec des routes techniques `/keynote-docs/**` et `/conference-docs/**`.
 
 ## Ports
 

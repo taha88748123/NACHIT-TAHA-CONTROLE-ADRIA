@@ -21,6 +21,9 @@ import { AuthService } from './auth/auth.service';
       <div class="auth-zone">
         @if (auth.authenticated) {
           <span>Connecté : <strong>{{ auth.username }}</strong></span>
+          @if (auth.roles.length > 0) {
+            <span class="badge badge-academique">{{ auth.roles.join(' · ') }}</span>
+          }
           <button class="btn btn-ghost btn-sm" (click)="auth.logout()">Déconnexion</button>
         } @else {
           <button class="btn btn-ghost btn-sm" (click)="auth.login()">Connexion Keycloak</button>

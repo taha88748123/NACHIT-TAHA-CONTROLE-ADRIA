@@ -9,5 +9,5 @@ RUN npm run build
 # Etape 2 : serveur statique nginx
 FROM nginx:1.27-alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=build /app/dist/angular-front-app/browser /usr/share/nginx/html
+COPY --from=build /app/dist/angular-front-app /usr/share/nginx/html
 EXPOSE 80

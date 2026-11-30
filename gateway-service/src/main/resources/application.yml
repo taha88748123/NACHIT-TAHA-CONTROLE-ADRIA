@@ -61,6 +61,18 @@ management:
     health:
       show-details: always
 
+# Portail Swagger unique : la Gateway agrege les deux contrats OpenAPI.
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    path: /swagger-ui.html
+    urls:
+      - name: Keynote Service
+        url: /keynote-docs/v3/api-docs
+      - name: Conference Service
+        url: /conference-docs/v3/api-docs
+
 app:
   security:
     enabled: ${APP_SECURITY_ENABLED:true}

@@ -31,10 +31,6 @@
             <resource>
                 <directory>src/main/resources</directory>
             </resource>
-            <resource>
-                <directory>../config-repo</directory>
-                <targetPath>config-repo</targetPath>
-            </resource>
         </resources>
         <plugins>
             <plugin>

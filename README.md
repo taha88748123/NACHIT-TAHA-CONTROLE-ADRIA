@@ -1,5 +1,7 @@
 # Gestion des conférences et des keynotes — Microservices
 
+[![CI](https://github.com/taha88748123/NACHIT-TAHA-CONTROLE-ADRIA/actions/workflows/ci.yml/badge.svg)](https://github.com/taha88748123/NACHIT-TAHA-CONTROLE-ADRIA/actions/workflows/ci.yml)
+
 Application web basée sur une architecture microservices pour gérer des **conférences** assurées par des **keynotes**, avec **reviews** et **score moyen**.
 
 Projet réalisé dans le cadre de l'examen **Systèmes Distribués** — GLSID 3 / II-BDCC 3 (Pr. YOUSSFI).
@@ -217,9 +219,13 @@ Variables d'environnement : copier `.env.example` vers `.env` (fichier ignoré p
 | Eureka | http://localhost:8761 |
 | Config Server | http://localhost:8888 |
 | Keycloak | http://localhost:8180 |
-| Swagger Keynotes | http://localhost:8081/swagger-ui.html |
-| Swagger Conférences | http://localhost:8082/swagger-ui.html |
+| **Swagger agrégé via Gateway** | **http://localhost:8080/swagger-ui.html** |
+| Swagger Keynotes (direct) | http://localhost:8081/swagger-ui.html |
+| Swagger Conférences (direct) | http://localhost:8082/swagger-ui.html |
 | OpenAPI JSON | http://localhost:8081/v3/api-docs · http://localhost:8082/v3/api-docs |
+
+La Gateway expose également un **portail Swagger unique** agrégeant les contrats OpenAPI
+des deux services (`/keynote-docs/v3/api-docs` et `/conference-docs/v3/api-docs`).
 
 Routes exposées par la Gateway (JWT requis) :
 
@@ -318,15 +324,23 @@ Sans token, la Gateway renvoie **401**. Avec un token invalide/expiré, **401** 
 mvn clean package
 ```
 
-Tests unitaires inclus :
+**25 tests automatisés** (0 échec) :
 
 - `conference-service` : calcul du score (0 review, moyenne exacte, arrondi 2 décimales),
   validation (`note` 1–5, durée/inscrits non négatifs, type obligatoire),
-  comportement du circuit breaker / fallback Feign.
-- `keynote-service` : validation email et champs obligatoires.
+  comportement du circuit breaker / fallback Feign, tests MockMvc des contrôleurs
+  (statuts 200/201/204/400/404, en-tête Location, JSON d'erreur).
+- `keynote-service` : validation email et champs obligatoires, tests MockMvc du CRUD
+  (création 201, liste, détail 404, email invalide 400, suppression 204).
 
-Résultats détaillés : voir la section « Tests réellement exécutés » du rapport PDF
-et le compte rendu final.
+Une **CI GitHub Actions** (`.github/workflows/ci.yml`) exécute `mvn clean package`,
+le build Angular de production et `docker compose config` à chaque push.
+Résultats détaillés : voir la section « Tests réellement exécutés » du rapport PDF.
+
+### Collection Postman
+
+Une collection prête à l'emploi est fournie : `docs/postman/conferences.postman_collection.json`
+(obtention du token Keycloak, CRUD, reviews, score, cas d'erreur 400).
 
 ### Frontend
 
@@ -352,6 +366,7 @@ Captures réelles de l'application exécutée (dossier [`docs/screenshots/`](doc
 | [08-eureka-dashboard.png](docs/screenshots/08-eureka-dashboard.png) | Services enregistrés dans Eureka |
 | [09-keynote-swagger.png](docs/screenshots/09-keynote-swagger.png) | Swagger keynote-service |
 | [10-conference-swagger.png](docs/screenshots/10-conference-swagger.png) | Swagger conference-service |
+| [11-gateway-swagger.png](docs/screenshots/11-gateway-swagger.png) | Portail Swagger unique agrégé par la Gateway |
 
 ## 14. Livrables
 

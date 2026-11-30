@@ -1,6 +1,6 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../services/api.service';
 import { Conference, ConferencePayload, Keynote } from '../services/models';
@@ -8,7 +8,7 @@ import { Conference, ConferencePayload, Keynote } from '../services/models';
 @Component({
   selector: 'app-conferences-list',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterLink],
   template: `
     <h1 class="page-title">Conférences</h1>
     <p class="page-subtitle">
@@ -26,6 +26,17 @@ import { Conference, ConferencePayload, Keynote } from '../services/models';
             {{ loading ? 'Chargement…' : 'Rafraîchir' }}
           </button>
         </div>
+        <div class="mt" style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+          <input type="search" [(ngModel)]="search" aria-label="Rechercher une conference"
+                 placeholder="Rechercher un titre, un keynote..."
+                 style="flex: 2; min-width: 200px;">
+          <select [(ngModel)]="typeFilter" aria-label="Filtrer par type" style="flex: 1; min-width: 140px;">
+            <option value="">Tous les types</option>
+            <option value="ACADEMIQUE">ACADEMIQUE</option>
+            <option value="COMMERCIALE">COMMERCIALE</option>
+          </select>
+          <span class="muted small">{{ filteredConferences.length }} / {{ conferences.length }}</span>
+        </div>
         <div class="table-wrap mt">
           <table>
             <thead>
@@ -35,7 +46,7 @@ import { Conference, ConferencePayload, Keynote } from '../services/models';
               </tr>
             </thead>
             <tbody>
-              @for (c of conferences; track c.id) {
+              @for (c of filteredConferences; track c.id) {
                 <tr>
                   <td>
                     <a [routerLink]="['/conferences', c.id]"><strong>{{ c.titre }}</strong></a>
@@ -65,7 +76,9 @@ import { Conference, ConferencePayload, Keynote } from '../services/models';
                   </td>
                 </tr>
               } @empty {
-                <tr><td colspan="8" class="muted">Aucune conférence enregistrée.</td></tr>
+                <tr><td colspan="8" class="muted">
+                  {{ conferences.length === 0 ? 'Aucune conférence enregistrée.' : 'Aucun résultat pour ces filtres.' }}
+                </td></tr>
               }
             </tbody>
           </table>
@@ -139,6 +152,8 @@ export class ConferencesListComponent implements OnInit {
 
   conferences: Conference[] = [];
   keynotes: Keynote[] = [];
+  search = '';
+  typeFilter = '';
   loading = false;
   saving = false;
   editingId: number | null = null;
@@ -164,6 +179,16 @@ export class ConferencesListComponent implements OnInit {
 
   today(): string {
     return new Date().toISOString().slice(0, 10);
+  }
+
+  get filteredConferences(): Conference[] {
+    const q = this.search.trim().toLowerCase();
+    return this.conferences.filter((c) => {
+      const matchesType = !this.typeFilter || c.type === this.typeFilter;
+      const keynote = c.keynote ? `${c.keynote.prenom} ${c.keynote.nom}` : '';
+      const matchesText = !q || `${c.titre} ${c.type} ${keynote}`.toLowerCase().includes(q);
+      return matchesType && matchesText;
+    });
   }
 
   load(): void {

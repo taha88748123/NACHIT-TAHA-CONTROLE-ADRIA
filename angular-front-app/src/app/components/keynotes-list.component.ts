@@ -1,13 +1,13 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ApiService } from '../services/api.service';
 import { Keynote, KeynotePayload } from '../services/models';
 
 @Component({
   selector: 'app-keynotes-list',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule],
   template: `
     <h1 class="page-title">Keynotes</h1>
     <p class="page-subtitle">Créez, modifiez et supprimez les intervenants qui assurent les conférences.</p>
@@ -23,13 +23,19 @@ import { Keynote, KeynotePayload } from '../services/models';
             {{ loading ? 'Chargement…' : 'Rafraîchir' }}
           </button>
         </div>
+        <div class="mt" style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+          <input type="search" [(ngModel)]="search" aria-label="Rechercher un keynote"
+                 placeholder="Rechercher par nom, email ou fonction..."
+                 style="flex: 1; min-width: 200px;">
+          <span class="muted small">{{ filteredKeynotes.length }} / {{ keynotes.length }}</span>
+        </div>
         <div class="table-wrap mt">
           <table>
             <thead>
               <tr><th>Nom</th><th>Email</th><th>Fonction</th><th>Actions</th></tr>
             </thead>
             <tbody>
-              @for (k of keynotes; track k.id) {
+              @for (k of filteredKeynotes; track k.id) {
                 <tr>
                   <td><strong>{{ k.prenom }} {{ k.nom }}</strong><div class="muted small">#{{ k.id }}</div></td>
                   <td>{{ k.email }}</td>
@@ -42,7 +48,9 @@ import { Keynote, KeynotePayload } from '../services/models';
                   </td>
                 </tr>
               } @empty {
-                <tr><td colspan="4" class="muted">Aucun keynote enregistré.</td></tr>
+                <tr><td colspan="4" class="muted">
+                  {{ keynotes.length === 0 ? 'Aucun keynote enregistré.' : 'Aucun résultat pour cette recherche.' }}
+                </td></tr>
               }
             </tbody>
           </table>
@@ -98,6 +106,7 @@ export class KeynotesListComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
 
   keynotes: Keynote[] = [];
+  search = '';
   loading = false;
   saving = false;
   editingId: number | null = null;
@@ -113,6 +122,15 @@ export class KeynotesListComponent implements OnInit {
 
   ngOnInit(): void {
     this.load();
+  }
+
+  get filteredKeynotes(): Keynote[] {
+    const q = this.search.trim().toLowerCase();
+    if (!q) {
+      return this.keynotes;
+    }
+    return this.keynotes.filter((k) =>
+      `${k.nom} ${k.prenom} ${k.email} ${k.fonction}`.toLowerCase().includes(q));
   }
 
   load(): void {

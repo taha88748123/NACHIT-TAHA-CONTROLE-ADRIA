@@ -35,6 +35,53 @@ import { Conference, Keynote } from '../services/models';
         <div class="stat-value">{{ averageScore | number:'1.2-2' }} <small class="muted">/ 5</small></div>
         <span class="muted small">Moyenne des scores des conférences notées</span>
       </div>
+      <div class="card">
+        <div class="stat-label">Reviews</div>
+        <div class="stat-value">{{ totalReviews }}</div>
+        <span class="muted small">Avis collectés sur toutes les conférences</span>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <h2 style="margin: 0 0 14px; font-size: 1.1rem;">Analyse des scores</h2>
+        <div class="mb">
+          <div class="actions" style="justify-content: space-between;">
+            <span class="small"><strong>ACADEMIQUE</strong></span>
+            <span class="small">{{ academicAverage | number:'1.2-2' }} / 5</span>
+          </div>
+          <div style="height: 12px; border-radius: 999px; background: #e2e8f0; overflow: hidden; margin-top: 6px;">
+            <div style="height: 100%; border-radius: 999px; background: linear-gradient(90deg,#38bdf8,#2563eb);"
+                 [style.width.%]="scorePercent(academicAverage)"></div>
+          </div>
+        </div>
+        <div class="mb">
+          <div class="actions" style="justify-content: space-between;">
+            <span class="small"><strong>COMMERCIALE</strong></span>
+            <span class="small">{{ commercialAverage | number:'1.2-2' }} / 5</span>
+          </div>
+          <div style="height: 12px; border-radius: 999px; background: #e2e8f0; overflow: hidden; margin-top: 6px;">
+            <div style="height: 100%; border-radius: 999px; background: linear-gradient(90deg,#4ade80,#16a34a);"
+                 [style.width.%]="scorePercent(commercialAverage)"></div>
+          </div>
+        </div>
+        <p class="muted small" style="margin-bottom: 0;">
+          Moyennes calculées à partir des scores enregistrés par conference-service
+          (eux-mêmes issus des reviews, arrondis à 2 décimales).
+        </p>
+      </div>
+
+      <div class="card">
+        <h2 style="margin: 0 0 14px; font-size: 1.1rem;">Meilleure conférence</h2>
+        @if (bestConference; as best) {
+          <div class="stat-value" style="font-size: 1.5rem;">{{ best.score | number:'1.2-2' }} <small class="muted">/ 5</small></div>
+          <p style="margin: 8px 0 4px;"><a [routerLink]="['/conferences', best.id]">{{ best.titre }}</a></p>
+          <p class="muted small">{{ best.nombreReviews }} review(s) · {{ best.type }}</p>
+          <div class="stars" style="font-size: 1.3rem;">{{ stars(best.score) }}</div>
+        } @else {
+          <p class="muted">Aucune conférence notée pour le moment.</p>
+        }
+      </div>
     </div>
 
     <div class="card">
@@ -117,11 +164,38 @@ export class DashboardComponent implements OnInit {
   }
 
   get averageScore(): number {
-    const scored = this.conferences.filter((c) => Number(c.score) > 0);
+    return this.averageFor(this.conferences);
+  }
+
+  get academicAverage(): number {
+    return this.averageFor(this.conferences.filter((c) => c.type === 'ACADEMIQUE'));
+  }
+
+  get commercialAverage(): number {
+    return this.averageFor(this.conferences.filter((c) => c.type === 'COMMERCIALE'));
+  }
+
+  get totalReviews(): number {
+    return this.conferences.reduce((sum, c) => sum + Number(c.nombreReviews || 0), 0);
+  }
+
+  get bestConference(): Conference | null {
+    if (this.conferences.length === 0) {
+      return null;
+    }
+    return [...this.conferences].sort((a, b) => Number(b.score) - Number(a.score))[0];
+  }
+
+  private averageFor(list: Conference[]): number {
+    const scored = list.filter((c) => Number(c.score) > 0);
     if (scored.length === 0) {
       return 0;
     }
     return scored.reduce((sum, c) => sum + Number(c.score), 0) / scored.length;
+  }
+
+  scorePercent(score: number): number {
+    return Math.max(0, Math.min(100, (Number(score) / 5) * 100));
   }
 
   stars(score: number): string {

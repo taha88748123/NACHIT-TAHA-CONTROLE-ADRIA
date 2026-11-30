@@ -125,7 +125,7 @@ leur configuration centralisée depuis <code>config-service</code> (backend <cod
   <tr><th>Composant</th><th>Rôle et éléments notables</th></tr>
   <tr><td><code>discovery-service</code></td><td>Eureka Server (<code>@EnableEurekaServer</code>), tableau de bord sur <code>/</code>, health checks. Port 8761.</td></tr>
   <tr><td><code>config-service</code></td><td>Config Server (<code>@EnableConfigServer</code>), profil <code>native</code>, recherche dans <code>config-repo/</code>. Ne dépend pas d'Eureka (pas de dépendance circulaire). Port 8888.</td></tr>
-  <tr><td><code>gateway-service</code></td><td>Spring Cloud Gateway réactif, routes <code>lb://keynote-service</code> et <code>lb://conference-service</code>, CORS, OAuth2 Resource Server. Port 8080.</td></tr>
+  <tr><td><code>gateway-service</code></td><td>Spring Cloud Gateway réactif, routes <code>lb://keynote-service</code> et <code>lb://conference-service</code>, CORS, OAuth2 Resource Server et portail Swagger agrégé. Port 8080.</td></tr>
   <tr><td><code>keynote-service</code></td><td>Entité <code>Keynote</code>, repository JPA, DTO, mapper, service métier, contrôleur REST, validation, gestion d'erreurs, OpenAPI. Port 8081.</td></tr>
   <tr><td><code>conference-service</code></td><td>Entités <code>Conference</code> et <code>Review</code>, calcul du score, OpenFeign, circuit breaker, CRUD et endpoints de reviews, OpenAPI. Port 8082.</td></tr>
   <tr><td><code>angular-front-app</code></td><td>Dashboard, keynotes, conférences, détail + reviews, login/logout Keycloak, intercepteur Bearer, validation des formulaires. Port 4200.</td></tr>
@@ -241,11 +241,14 @@ est chargée à l'exécution depuis <code>assets/config.json</code>, ce qui perm
 sans reconstruire l'image.
 </p>
 <ul>
-  <li><strong>Dashboard :</strong> nombre de keynotes, de conférences, score moyen global et conférences récentes.</li>
-  <li><strong>Keynotes :</strong> liste, création, modification, suppression, validation email.</li>
-  <li><strong>Conférences :</strong> liste avec type, date, durée, inscrits, score en étoiles et sélection du keynote.</li>
+  <li><strong>Dashboard :</strong> nombre de keynotes, de conférences, score moyen global, total de reviews,
+      analyse par type (barres), meilleure conférence et conférences récentes.</li>
+  <li><strong>Keynotes :</strong> liste avec recherche instantanée, création, modification, suppression, validation email.</li>
+  <li><strong>Conférences :</strong> liste avec recherche texte, filtre par type, date, durée, inscrits,
+      score en étoiles et sélection du keynote.</li>
   <li><strong>Détail :</strong> informations complètes, keynote récupéré par Feign, reviews, ajout/suppression et score recalculé.</li>
-  <li><strong>Authentification :</strong> bouton de connexion/déconnexion Keycloak ; bandeau explicite si Keycloak est indisponible.</li>
+  <li><strong>Authentification :</strong> bouton de connexion/déconnexion Keycloak, rôle issu du token affiché,
+      bandeau explicite si Keycloak est indisponible.</li>
   <li>États de chargement, messages de succès/erreur et formulaires réactifs validés.</li>
 </ul>
 
@@ -295,8 +298,9 @@ npm install
 npm start</pre>
 <p>
 Eureka : <code>http://localhost:8761</code> · Gateway : <code>http://localhost:8080</code> ·
-Angular : <code>http://localhost:4200</code>. Swagger :
-<code>http://localhost:8081/swagger-ui.html</code> et <code>http://localhost:8082/swagger-ui.html</code>.
+Angular : <code>http://localhost:4200</code>. Portail Swagger unique agrégé par la Gateway :
+<code>http://localhost:8080/swagger-ui.html</code> (les Swagger directs restent disponibles sur
+<code>8081/swagger-ui.html</code> et <code>8082/swagger-ui.html</code>).
 </p>
 <h3>Mode local simplifié (sans Keycloak)</h3>
 <p>
@@ -309,12 +313,14 @@ Pour un test rapide de l'API sans fournisseur d'identité, lancer la Gateway ave
 <p>Cette section ne rapporte que des exécutions réelles. Les éléments non exécutés sont indiqués comme tels.</p>
 <table>
   <tr><th>Test</th><th>Commande / méthode</th><th>Résultat</th></tr>
-  <tr><td>Compilation et tests backend</td><td><code>mvn clean package</code> (5 modules)</td><td class="ok">Réussi — 15 tests unitaires, 0 échec</td></tr>
+  <tr><td>Compilation et tests backend</td><td><code>mvn clean package</code> (5 modules)</td><td class="ok">Réussi — 25 tests, 0 échec</td></tr>
   <tr><td>Calcul du score</td><td>5 tests <code>ScoreCalculatorTest</code></td><td class="ok">Réussi (0 review, 4.50, arrondi 4.33, 3.00)</td></tr>
   <tr><td>Validation des données</td><td>6 tests (note 1–5, durée/inscrits, type, email)</td><td class="ok">Réussi</td></tr>
   <tr><td>Fallback Feign / circuit breaker</td><td>4 tests <code>KeynoteGatewayTest</code></td><td class="ok">Réussi (404 → 400, panne → 503, pas de faux keynote)</td></tr>
+  <tr><td>Contrôleurs REST (MockMvc)</td><td>10 tests : statuts 200/201/204/400/404, Location, erreurs JSON</td><td class="ok">Réussi</td></tr>
   <tr><td>Build Angular de production</td><td><code>npm run build</code></td><td class="ok">Réussi</td></tr>
   <tr><td>Validation Docker Compose</td><td><code>docker compose config</code></td><td class="ok">Réussi</td></tr>
+  <tr><td>Portail Swagger agrégé</td><td><code>/keynote-docs/v3/api-docs</code> et <code>/conference-docs/v3/api-docs</code> via Gateway</td><td class="ok">Réussi (HTTP 200, capture Figure 12)</td></tr>
   <tr><td>Parcours API réel</td><td>Création keynote et conférence, ajout/suppression de review, recalcul du score, validations 400/404</td><td class="ok">Réussi (voir captures et compte rendu)</td></tr>
   <tr><td>Parcours navigateur</td><td>Connexion Keycloak, création d'un keynote, ajout d'une review, affichage du score</td><td class="ok">Réussi (captures réelles)</td></tr>
   <tr><td>Sécurité Gateway</td><td>Sans token → 401 ; avec token Keycloak → 200</td><td class="ok">Réussi</td></tr>
@@ -342,11 +348,17 @@ Pour un test rapide de l'API sans fournisseur d'identité, lancer la Gateway ave
 <figure><img src="../screenshots/08-eureka-dashboard.png"><figcaption>Figure 9 — Tableau de bord Eureka avec les services enregistrés.</figcaption></figure>
 <figure><img src="../screenshots/09-keynote-swagger.png"><figcaption>Figure 10 — Documentation OpenAPI du service keynote.</figcaption></figure>
 <figure><img src="../screenshots/10-conference-swagger.png"><figcaption>Figure 11 — Documentation OpenAPI du service conférence.</figcaption></figure>
+<figure><img src="../screenshots/11-gateway-swagger.png"><figcaption>Figure 12 — Portail Swagger unique de la Gateway agrégeant les deux contrats OpenAPI.</figcaption></figure>
 
 <h2>13. Limites connues</h2>
 <ul>
   <li>Les Dockerfiles backend nécessitent un <code>mvn clean package</code> préalable ; ce choix évite de reconstruire cinq fois les dépendances Maven pendant l'examen et reste reproductible.</li>
-  <li>Les rôles <code>ADMIN</code>/<code>USER</code> sont définis dans Keycloak mais le contrôle d'accès fin par rôle n'est pas différencié endpoint par endpoint : tout utilisateur authentifié peut appeler les APIs.</li>
+  <li>Les rôles <code>ADMIN</code>/<code>USER</code> sont définis dans Keycloak et affichés dans l'interface,
+      mais le contrôle d'accès fin par rôle n'est pas encore différencié endpoint par endpoint :
+      tout utilisateur authentifié peut appeler les APIs. La Gateway exige un JWT valide.</li>
+  <li>La CI GitHub Actions (Maven, Angular, Docker Compose) est fournie ; son premier passage
+      est déclenché par le push final et n'est pas garanti vert avant l'échéance, même si les
+      mêmes commandes passent localement.</li>
   <li>Les données de démonstration ne sont créées que si les tables sont vides.</li>
   <li>Le mode <code>APP_SECURITY_ENABLED=false</code> est réservé au développement local et clairement signalé dans l'interface et le README.</li>
   <li>L'application a été testée localement avec H2 et Keycloak Docker ; le démarrage complet Docker Compose dépend des ressources de la machine.</li>

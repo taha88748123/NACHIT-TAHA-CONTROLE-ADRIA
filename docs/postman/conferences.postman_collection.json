@@ -1,0 +1,170 @@
+{
+  "info": {
+    "name": "Conferences & Keynotes - API",
+    "_postman_id": "a1b2c3d4-0000-4000-8000-conferences01",
+    "description": "Collection de demonstration : OIDC Keycloak, Gateway, Keynotes, Conferences, Reviews et score.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "gatewayUrl", "value": "http://localhost:8080" },
+    { "key": "keycloakUrl", "value": "http://localhost:8180" },
+    { "key": "realm", "value": "conferences" },
+    { "key": "token", "value": "" },
+    { "key": "keynoteId", "value": "1" },
+    { "key": "conferenceId", "value": "1" },
+    { "key": "reviewId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Keycloak - obtenir un token (demo)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const data = pm.response.json();",
+              "pm.collectionVariables.set('token', data.access_token);",
+              "pm.test('token recu', () => pm.expect(data.access_token).to.be.a('string'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/x-www-form-urlencoded" }],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "grant_type", "value": "password" },
+            { "key": "client_id", "value": "angular-front" },
+            { "key": "username", "value": "demo" },
+            { "key": "password", "value": "demo" }
+          ]
+        },
+        "url": { "raw": "{{keycloakUrl}}/realms/{{realm}}/protocol/openid-connect/token" }
+      }
+    },
+    {
+      "name": "2. Keynotes - lister",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": { "raw": "{{gatewayUrl}}/api/keynotes" }
+      }
+    },
+    {
+      "name": "3. Keynotes - creer",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 201) { pm.collectionVariables.set('keynoteId', pm.response.json().id); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nom\": \"BENNANI\",\n  \"prenom\": \"Youssef\",\n  \"email\": \"y.bennani@example.com\",\n  \"fonction\": \"Expert DevOps\"\n}"
+        },
+        "url": { "raw": "{{gatewayUrl}}/api/keynotes" }
+      }
+    },
+    {
+      "name": "4. Conferences - lister",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": { "raw": "{{gatewayUrl}}/api/conferences" }
+      }
+    },
+    {
+      "name": "5. Conferences - creer avec keynote existant",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 201) { pm.collectionVariables.set('conferenceId', pm.response.json().id); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titre\": \"Kubernetes en pratique\",\n  \"type\": \"ACADEMIQUE\",\n  \"date\": \"2026-12-20\",\n  \"duree\": 90,\n  \"nombreInscrits\": 120,\n  \"keynoteId\": {{keynoteId}}\n}"
+        },
+        "url": { "raw": "{{gatewayUrl}}/api/conferences" }
+      }
+    },
+    {
+      "name": "6. Reviews - ajouter (note 5)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 201) { pm.collectionVariables.set('reviewId', pm.response.json().id); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"date\": \"2026-12-21\",\n  \"texte\": \"Excellente conference\",\n  \"note\": 5\n}"
+        },
+        "url": { "raw": "{{gatewayUrl}}/api/conferences/{{conferenceId}}/reviews" }
+      }
+    },
+    {
+      "name": "7. Reviews - lister",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": { "raw": "{{gatewayUrl}}/api/conferences/{{conferenceId}}/reviews" }
+      }
+    },
+    {
+      "name": "8. Reviews - supprimer",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": { "raw": "{{gatewayUrl}}/api/conferences/{{conferenceId}}/reviews/{{reviewId}}" }
+      }
+    },
+    {
+      "name": "9. Validation - note 6 interdite (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"date\": \"2026-12-21\",\n  \"texte\": \"Note invalide\",\n  \"note\": 6\n}"
+        },
+        "url": { "raw": "{{gatewayUrl}}/api/conferences/{{conferenceId}}/reviews" }
+      }
+    }
+  ]
+}

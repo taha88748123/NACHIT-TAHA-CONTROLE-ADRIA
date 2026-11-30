@@ -37,6 +37,12 @@ export class AuthService {
     return (parsed?.['preferred_username'] as string | undefined) ?? '';
   }
 
+  get roles(): string[] {
+    const parsed = this.keycloak.tokenParsed as Record<string, unknown> | undefined;
+    const realmAccess = parsed?.['realm_access'] as { roles?: string[] } | undefined;
+    return realmAccess?.roles ?? [];
+  }
+
   login(): void {
     this.keycloak.login({ redirectUri: window.location.origin + '/dashboard' });
   }
