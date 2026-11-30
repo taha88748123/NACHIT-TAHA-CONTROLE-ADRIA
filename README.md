@@ -185,6 +185,25 @@ Puis se connecter sur http://localhost:4200 avec :
 Le realm `conferences` est importé automatiquement depuis `keycloak/realm-conferences.json`
 (client public `angular-front`, PKCE S256, rôles `ADMIN` et `USER`).
 
+### 6.5 MCP ng-blatui pour le frontend
+
+Le serveur MCP officiel de [ng-blatui](https://github.com/anousss007/ng-blatui) est configuré
+dans [`.mcp.json`](.mcp.json) :
+
+```bash
+npx -y ng-blatui-mcp
+```
+
+Outils disponibles : `list_components`, `list_blocks`, `list_charts`, `list_templates`,
+`search`, `get_docs`, `get_api` (catalogue de 282 entrées). Le MCP a été utilisé pour
+explorer les templates `Dashboard` / `Admincn` et les patterns de charts/blocs.
+
+> **Compatibilité :** `ng-blatui@1.40` exige Angular **21 ou 22** (`@angular/aria`, Tailwind v4).
+> Le projet reste volontairement en **Angular 19.2** pour garantir la stabilité de la livraison.
+> L'interface reprend donc les patterns visuels ng-blatui/BlatUI (sidebar, stat cards, badges,
+> anneaux de score) en CSS/Angular 19 natif, sans dépendance runtime supplémentaire. Une migration
+> Angular 21 + intégration complète de la librairie est possible dans une version ultérieure.
+
 ## 7. Lancement complet avec Docker Compose
 
 ```bash

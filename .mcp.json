@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "ng-blatui": {
+      "command": "npx",
+      "args": ["-y", "ng-blatui-mcp"]
+    }
+  }
+}
