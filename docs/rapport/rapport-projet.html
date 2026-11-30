@@ -315,8 +315,8 @@ Pour un test rapide de l'API sans fournisseur d'identité, lancer la Gateway ave
   <tr><td>Fallback Feign / circuit breaker</td><td>4 tests <code>KeynoteGatewayTest</code></td><td class="ok">Réussi (404 → 400, panne → 503, pas de faux keynote)</td></tr>
   <tr><td>Build Angular de production</td><td><code>npm run build</code></td><td class="ok">Réussi</td></tr>
   <tr><td>Validation Docker Compose</td><td><code>docker compose config</code></td><td class="ok">Réussi</td></tr>
-  <tr><td>Parcours API réel</td><td>CRUD keynote, création conférence, reviews, score, validation 400</td><td class="ok">Réussi (voir captures et compte rendu)</td></tr>
-  <tr><td>Parcours navigateur</td><td>Connexion Keycloak + CRUD + reviews dans Angular</td><td class="ok">Réussi (captures réelles)</td></tr>
+  <tr><td>Parcours API réel</td><td>Création keynote et conférence, ajout/suppression de review, recalcul du score, validations 400/404</td><td class="ok">Réussi (voir captures et compte rendu)</td></tr>
+  <tr><td>Parcours navigateur</td><td>Connexion Keycloak, création d'un keynote, ajout d'une review, affichage du score</td><td class="ok">Réussi (captures réelles)</td></tr>
   <tr><td>Sécurité Gateway</td><td>Sans token → 401 ; avec token Keycloak → 200</td><td class="ok">Réussi</td></tr>
   <tr><td>Conteneur Keycloak</td><td><code>docker compose up -d keycloak</code>, import du realm</td><td class="ok">Réussi (realm et token OIDC opérationnels)</td></tr>
   <tr><td>Démarrage complet Docker Compose</td><td>5 services + PostgreSQL + frontend</td><td>Non exécuté : les ports 8080/8081 étaient déjà occupés par des conteneurs préexistants (GLPI, phpMyAdmin) sur la machine de test. La configuration Compose a été validée et Keycloak a été lancé via Compose.</td></tr>
